@@ -19,14 +19,18 @@ Use the D-pad to navigate, bottom face button to confirm, and right face button 
 
 ## Brand
 
-**Bitburrow** is cozy, playful, and arcade-like. Use a chunky pixel wordmark. Explore a burrow entrance or cartridge silhouette inside the B. “A Pierogi Works console” can be a small maker’s mark. A short original Burrowtone boot sting is a direction to try. No final logo has been selected.
+![Bitburrow logo with a goggle-wearing mole at a joystick above the pixel wordmark](logo.png)
 
-**Campfire Cartridge** is the chosen brand scheme, drawn from EDG32:
+Use [`logo.png`](logo.png) for the Bitburrow logo. The transparent PNG is **288 × 192** and fits at native size on the 320 × 240 boot screen. Preserve its colors and transparency. Use nearest-neighbor scaling at integer multiples for larger displays.
+
+Keep the console cozy, playful, and arcade-like. “A Pierogi Works console” can be a small maker’s mark. Try a short original Burrowtone boot sting.
+
+The launcher uses the **Campfire Cartridge** palette from EDG32.
 
 | Role | Color | Hex |
 |---|---|---|
 | Main surfaces | Midnight navy | `#262B44` |
-| Logo and focus | Ember orange | `#F77622` |
+| Focus indicators | Ember orange | `#F77622` |
 | Text and light details | Warm cream | `#EAD4AA` |
 | Selection and highlights | Gold | `#FEAE34` |
 
@@ -86,7 +90,7 @@ Keep four-player play, mature cartridge tooling, full audio capabilities, a publ
 ## Open decisions
 
 - Exact Pi model, Raspberry Pi OS architecture, Bevy version, and graphics configuration.
-- Final logo, bezel treatment, and startup animation.
+- Bezel treatment and startup animation.
 - Burrowtone voice counts, sample limits, and synthesis implementation.
 - Cartridge manifest schema and versioning details, save conventions, and code and asset licenses.
 - Timing for public contribution tools and a possible portable bytecode runtime.

@@ -2,7 +2,7 @@
 
 **First milestone** — On the actual Raspberry Pi and TV, boot into Bitburrow, launch the snowball game with a wired controller, finish a two-player round, and return to the library. Use 60 fps as the initial performance target.
 
-Source — [Bitburrow-Codex-Brief.md](https://chatgpt.com/library?file_id=libfile_fde3_f-cc0e2c7eab3081918e3a95ff02aa9990_37e5b5c0ea408191b0ad16e35d72f988&account_id=personal) and the Virtual Console project discussion.
+Source — [Bitburrow-Codex-Brief.md](Bitburrow-Codex-Brief.md) and the Virtual Console project discussion.
 
 ## 1. Confirm the Pi and run a hardware smoke test
 
@@ -29,7 +29,8 @@ Source — [Bitburrow-Codex-Brief.md](https://chatgpt.com/library?file_id=libfil
 ## 3. Build the home screen and test the console loop
 
 - [ ] Start directly in a fullscreen home screen with a simple game library and a snowball game entry.
-- [ ] Apply the Campfire Cartridge palette to the launcher. Use midnight navy `#262B44` for main surfaces, ember orange `#F77622` for logo and focus, warm cream `#EAD4AA` for text, and gold `#FEAE34` for selection and highlights.
+- [ ] Show [`logo.png`](logo.png) at startup. Center it at its native 288 × 192 size in the 320 × 240 viewport and preserve its colors and transparency.
+- [ ] Apply the Campfire Cartridge palette to the launcher. Use midnight navy `#262B44` for main surfaces, ember orange `#F77622` for focus indicators, warm cream `#EAD4AA` for text, and gold `#FEAE34` for selection and highlights.
 - [ ] Give Player 1 control of the home menu. Use the D-pad to navigate, the bottom face button to confirm, and the right face button to go back.
 - [ ] Choose and implement a consistent quit-to-home action. Return to the library with a short explanation if a launch fails or a game exits unexpectedly.
 - [ ] Pause an active round when a controller disconnects. Let a controller press Start to reclaim the vacant slot and verify the round can resume.
@@ -39,7 +40,8 @@ Source — [Bitburrow-Codex-Brief.md](https://chatgpt.com/library?file_id=libfil
 
 ## 4. Finish the console identity and audio spec
 
-- [ ] Design the chunky Bitburrow pixel wordmark. Explore a burrow entrance or cartridge silhouette in the B and try the “A Pierogi Works console” maker’s mark. Pick the final logo.
+- [x] Choose the [Bitburrow logo](logo.png).
+- [ ] Try the “A Pierogi Works console” maker’s mark alongside the logo.
 - [ ] Choose a decorative bezel treatment for the area around gameplay. Try Frost Circuit as an optional palette for the snowball game bezel.
 - [ ] Decide on the startup animation and try a short, original Burrowtone boot sting.
 - [ ] Define the shared instrument bank and support for short custom mono samples. Test the proposed six synth voices and two sample voices on the Pi.
