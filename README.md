@@ -8,13 +8,17 @@ Bitburrow is a software-defined arcade console for quick 2D games. The idea is t
 
 The goal is a free, open platform where anyone can build, share, and remix games that feel at home on the same mid-’90s arcade machine.
 
-**Status — Planning.** This repository contains the console design, roadmap, and logo. There’s no playable build yet. The next step is to run a small Bevy scene on the Pi and test the TV display and a wired controller.
+**Status — Planning.** This repository contains the console design, roadmap, and logo. There’s no playable build yet. The first test will check whether Bevy can use the Pi’s GPU to draw a small scene on the TV.
+
+## Hardware baseline
+
+Bitburrow targets the [Raspberry Pi 3 Model B](https://www.raspberrypi.com/products/raspberry-pi-3-model-b/) with a 1.2 GHz quad-core CPU, 1 GB of RAM, and VideoCore IV graphics. The prototype will run from microSD, connect to the TV over HDMI, and use two of the four USB 2.0 ports for wired gamepads.
 
 ## First game — a snowball fight
 
 Two players share one top-down arena. Move with the D-pad and press the bottom face button to throw a snowball in the direction you’re facing.
 
-The first milestone is a full round on the TV, from picking the game in the library to returning home with the controller. The initial performance target is 60 fps.
+The first milestone is a full round on the TV, from picking the game in the library to returning home with the controller. The initial performance target is 60 fps on the Pi 3 Model B.
 
 ## Designing for Bitburrow
 

@@ -11,7 +11,23 @@ Build **Bitburrow**, a free, open, software-defined game console for quick, appr
 - **Palette:** All games use **ENDESGA 32 (EDG32)**. Carry the same palette into the launcher and console branding. Use bold color, readable silhouettes, and expressive pixel animation. Neo Geo and *Baseball Stars 2* are visual references for richness and scale.
 - **Input:** Support one to four local players on ordinary wired USB gamepads. Expose a D-pad, four face buttons named by position, Start, and Select. Start and Select are primarily system/menu controls. Burrowkit does not expose shoulder buttons, triggers, or analog sticks to games. Games should be quick to learn and may use fewer than four buttons.
 - **Audio:** Games use **Burrowtone**, a shared virtual sound chip with a limited set of capabilities. Each game can supply original music and effects within those capabilities.
-- **Hardware:** Target smooth play on modest hardware. The likely first device is a **Raspberry Pi 3 with 32-bit Raspberry Pi OS**, still unconfirmed. Verify model, OS architecture and graphics compatibility on the actual device before locking the build target.
+- **Hardware:** Use the **Raspberry Pi 3 Model B** as the baseline for the launcher, Burrowkit, and games. Measure performance on this board with the TV and wired gamepads.
+
+### Hardware baseline
+
+The reference kit is the CanaKit Raspberry Pi 3 (ASIN `B01C6EQNNK`) with a 2.5 A power supply and heatsink cooling. Design for the [Model B board specifications](https://www.raspberrypi.com/documentation/computers/sbcs.html).
+
+| Component | Baseline |
+|---|---|
+| CPU | Quad-core 1.2 GHz Arm Cortex-A53, 64-bit capable |
+| Memory | 1 GB shared by the OS, graphics, and applications |
+| Graphics and display | VideoCore IV GPU and HDMI output to the TV |
+| Storage | microSD for Raspberry Pi OS, the launcher, and games |
+| Controllers | Four USB 2.0 ports, with two wired gamepads for the prototype |
+
+**Graphics compatibility is the first test.** The [Mesa VC4 driver](https://docs.mesa3d.org/drivers/vc4.html) exposes OpenGL ES 2.0. [Bevy’s default renderer](https://docs.rs/bevy_render/latest/bevy_render/) uses [wgpu](https://github.com/gfx-rs/wgpu#supported-platforms), whose Linux OpenGL backend requires OpenGL ES 3.0 or newer. Check which adapter Bevy selects and whether it uses hardware acceleration. If it fails to start or falls back to software, evaluate a Pi 3-compatible rendering path before building out the launcher.
+
+32-bit Raspberry Pi OS remains a candidate. Check the installed OS and userspace architecture on the board before selecting the Rust target and Docker build image.
 
 ### Input and launcher defaults for the prototype
 
@@ -75,21 +91,21 @@ A thin SDK enforces rules for features routed through it. Native games with dire
 Keep day-to-day work on the Linux desktop. Use one source tree and a pinned Rust toolchain with platform-specific build settings.
 
 - **`dev`** runs the launcher and games natively on the desktop for fast feedback with normal graphics, audio, and controllers.
-- **`build-pi`** uses Docker with the target's OS libraries to export the launcher and game builds or cartridge into a local output directory. Set the ARM target once the Pi and OS are confirmed.
+- **`build-pi`** uses Docker with the target's OS libraries to export the launcher and game builds or cartridge into a local output directory.
 - **`deploy-pi`** copies the build to the Pi over SSH for a native run. Docker standardizes builds. The Pi and TV verify graphics, performance, controllers, and audio.
 
 ## First proof of concept
 
-1. **Hardware smoke test.** Identify the Pi and ship a tiny fullscreen Bevy scene first. Render at 320 × 240, scale it to the TV, and move an object with one wired pad. Record what runs and any graphics, audio, or input blockers before expanding.
+1. **Hardware smoke test.** Run a tiny fullscreen Bevy scene on the Pi 3 Model B. Render at 320 × 240, scale it to the TV, and move an object with one wired pad. Record the graphics adapter, frame rate, and any graphics, audio, or input blockers before expanding.
 2. **First playable loop.** Make an original top-down snowball fight with lightly 2.5D pixel-art staging, cartoony characters, one arena, and two players. Move with the D-pad and throw in the facing direction with the bottom face button. Use an audible hit effect and enough feedback to finish one round.
 3. **Console loop.** Boot directly into a simple Campfire Cartridge-themed home screen. Pick the game with a controller, play a round, and quit back to the library. Keep gameplay centered and unstretched. Test controller disconnect and reconnect, and verify the selection and text from the couch.
-4. **Performance.** Use 60 fps as an initial test target and check for visible stutter or audio dropouts on the confirmed Pi. Record what was measured and what remains unverified.
+4. **Performance.** Target 60 fps on the Pi 3 Model B. Measure memory use and check for visible stutter or audio dropouts. Record what was measured and what remains unverified.
 
 Keep four-player play, mature cartridge tooling, full audio capabilities, a public SDK/agent workflow, and wider platform support as follow-ups. The first deliverable is a playable console loop on the actual TV.
 
 ## Open decisions
 
-- Exact Pi model, Raspberry Pi OS architecture, Bevy version, and graphics configuration.
+- Raspberry Pi OS version and architecture, Rust build target, Bevy version, and rendering path on VideoCore IV.
 - Bezel treatment and startup animation.
 - Burrowtone voice counts, sample limits, and synthesis implementation.
 - Cartridge manifest schema and versioning details, save conventions, and code and asset licenses.

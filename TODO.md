@@ -1,17 +1,18 @@
 # Bitburrow TODO
 
-**First milestone** — On the actual Raspberry Pi and TV, boot into Bitburrow, launch the snowball game with a wired controller, finish a two-player round, and return to the library. Use 60 fps as the initial performance target.
+**First milestone** — On the Raspberry Pi 3 Model B and TV, boot into Bitburrow, launch the snowball game with a wired controller, finish a two-player round, and return to the library. Use 60 fps as the initial performance target.
 
 Source — [Bitburrow-Codex-Brief.md](Bitburrow-Codex-Brief.md) and the Virtual Console project discussion.
 
-## 1. Confirm the Pi and run a hardware smoke test
+## 1. Run a hardware smoke test on the Pi 3 Model B
 
-- [ ] Identify the actual Raspberry Pi model and Raspberry Pi OS version and architecture. A Pi 3 running 32-bit Raspberry Pi OS is the current candidate.
-- [ ] Confirm the graphics configuration and a compatible Bevy version on that device. Record the working combination and select the ARM build target from it.
+- [x] Set the CanaKit Raspberry Pi 3 Model B as the [hardware baseline](Bitburrow-Codex-Brief.md#hardware-baseline).
+- [ ] Record the board revision (`cat /proc/device-tree/model`), OS release (`cat /etc/os-release`), and userspace architecture (`dpkg --print-architecture`) on the Pi. Select the Rust build target and Docker image to match.
 - [ ] Set up one Rust and Bevy source tree with a pinned Rust toolchain and platform-specific build settings.
 - [ ] Add `dev` to run the launcher and games natively on the Linux desktop with graphics, audio, and controllers.
 - [ ] Add `build-pi` to build with Docker and the target OS libraries, then export Pi builds or a cart to a local output directory.
 - [ ] Add `deploy-pi` to copy builds over SSH for native runs on the Pi.
+- [ ] Check whether Bevy can initialize a hardware-accelerated renderer on VideoCore IV. Record the Bevy version, backend, adapter, and any startup errors. If only software rendering works or initialization fails, test a renderer compatible with the Pi 3.
 - [ ] Deploy a tiny fullscreen Bevy scene. Render a fixed 320 × 240 viewport with square pixels, center it at 4:3 on the widescreen TV, and use nearest-neighbor scaling with integer scaling when it fits.
 - [ ] Move an object with one wired USB gamepad. Record what works and any graphics, input, or audio blockers before expanding the prototype.
 
@@ -36,7 +37,7 @@ Source — [Bitburrow-Codex-Brief.md](Bitburrow-Codex-Brief.md) and the Virtual 
 - [ ] Pause an active round when a controller disconnects. Let a controller press Start to reclaim the vacant slot and verify the round can resume.
 - [ ] On the actual TV, test with two mismatched wired USB pads. Check joining, the full round, return to the library, failure recovery, and mid-round disconnect and reconnect.
 - [ ] Check menu text and selection visibility from the couch. Verify the centered, unstretched 4:3 gameplay and sharp pixel scaling.
-- [ ] Measure frame rate on the Pi against the 60 fps test target, look for visible stutter, and listen for audio dropouts. Record what was measured and what remains unverified.
+- [ ] Measure frame rate and peak memory use on the Pi 3 Model B during a full round. Compare against the 60 fps target and 1 GB of shared RAM. Check for visible stutter and audio dropouts.
 
 ## 4. Finish the console identity and audio spec
 
