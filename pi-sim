@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "$0")" && pwd)
+case ${1:-demo} in
+    build|headless|test) exec "$root/simulator/guest" "$@" ;;
+    -h|--help)
+        cat <<'HELP'
+Usage: ./pi-sim [demo|test|build]
+       ./pi-sim run PATH_TO_ARM_GAME [ARG ...]
+       ./pi-sim headless PATH_TO_ARM_GAME [ARG ...]
+demo and run open the native Bitburrow console. test runs both ARM smoke tests.
+HELP
+        exit ;;
+    demo) if (( $# > 1 )); then echo "Try ./pi-sim --help" >&2; exit 2; fi ;;
+    run)
+        if [[ ! -f ${2:-} ]]; then echo "Expected a path to an ARM game" >&2; exit 2; fi
+        path=$(realpath -- "$2")
+        shift 2
+        set -- run "$path" "$@"
+        ;;
+    *) echo "Try ./pi-sim --help" >&2; exit 2 ;;
+esac
+
+cd "$root"
+exec cargo run --locked -- "$@"

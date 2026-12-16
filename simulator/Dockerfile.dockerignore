@@ -1,0 +1,5 @@
+*
+!simulator/
+simulator/*
+!simulator/demo.c
+!simulator/start.sh

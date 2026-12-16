@@ -91,6 +91,7 @@ A thin SDK enforces rules for features routed through it. Native games with dire
 Keep day-to-day work on the Linux desktop. Use one source tree and a pinned Rust toolchain with platform-specific build settings.
 
 - **`dev`** runs the launcher and games natively on the desktop for fast feedback with normal graphics, audio, and controllers.
+- **[`./pi-sim`](simulator/README.md)** opens the native Rust and Bevy console. The desktop handles the title screen, scaling, keyboard, and gamepad. Docker runs the ARM Linux game through QEMU on a private 320 × 240 display with networking disabled. The SDL2 demo tests this path. Validate Bevy, hardware acceleration, USB controllers, audio, and performance separately on the Pi.
 - **`build-pi`** uses Docker with the target's OS libraries to export the launcher and game builds or cartridge into a local output directory.
 - **`deploy-pi`** copies the build to the Pi over SSH for a native run. Docker standardizes builds. The Pi and TV verify graphics, performance, controllers, and audio.
 

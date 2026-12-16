@@ -8,7 +8,19 @@ Bitburrow is a software-defined arcade console for quick 2D games. The idea is t
 
 The goal is a free, open platform where anyone can build, share, and remix games that feel at home on the same mid-’90s arcade machine.
 
-**Status — Planning.** This repository contains the console design, roadmap, and logo. There’s no playable build yet. The first test will check whether Bevy can use the Pi’s GPU to draw a small scene on the TV.
+**Status — Prototyping.** The native Rust and Bevy console can launch a test game in the Docker simulator. The game library and snowball game are still in planning. The first hardware test will check whether Bevy can use the Pi’s GPU to draw a small scene on the TV.
+
+## Try the simulator
+
+On a Linux desktop with Rust, Cargo, and Docker installed, start Bitburrow from the repository root.
+
+```sh
+./pi-sim demo
+```
+
+In the Bitburrow window, press **Enter** or **Start** to play Gem Run. Use the arrow keys or D-pad to collect five gems. **R** restarts the round, **F11** toggles fullscreen, and **Esc** returns to the title screen. Press **Esc** again to quit.
+
+Run `./pi-sim test` for automated 32-bit and 64-bit ARM checks. See the [simulator guide](simulator/README.md) to test your own ARM Linux game. The desktop runs Bevy and the ARM game uses software graphics. Performance and GPU compatibility still need testing on the Pi.
 
 ## Hardware baseline
 

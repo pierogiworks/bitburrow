@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Build and run the isolated ARM guest. The Rust console owns the desktop window.
+set -euo pipefail
+image=bitburrow/pi-sim:local
+root=$(dirname -- "$0")/..
+mode=$1
+shift
+options=(--rm --init --network=none --cap-drop=ALL --security-opt=no-new-privileges
+         --memory=1g --memory-swap=1g --cpus=4 --shm-size=128m
+         --user "$(id -u):$(id -g)")
+
+case "$mode" in
+    build|headless|test)
+        if docker image inspect "$image" >/dev/null 2>&1; then
+            docker build --quiet -t "$image" -f "$root/simulator/Dockerfile" "$root" >/dev/null
+        else
+            docker build -t "$image" -f "$root/simulator/Dockerfile" "$root"
+        fi
+        if [[ $mode == build ]]; then echo "Built $image"; exit; fi
+        ;;
+    demo|run)
+        # A private Xvfb socket per instance. No access to the host display.
+        options+=(-i --mount "type=bind,src=${BITBURROW_SOCKET_DIR:?},dst=/tmp/.X11-unix")
+        ;;
+    *) exit 2 ;;
+esac
+
+if [[ $mode == run || $mode == headless ]]; then
+    if [[ ! -f ${1:-} ]]; then echo "Expected a path to an ARM game" >&2; exit 2; fi
+    path=$(realpath -- "$1")
+    shift
+    options+=(--mount "type=bind,src=$(dirname -- "$path"),dst=/game,readonly")
+    set -- "/game/${path##*/}" "$@"
+fi
+exec docker run "${options[@]}" "$image" "$mode" "$@"

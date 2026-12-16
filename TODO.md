@@ -7,6 +7,7 @@ Source — [Bitburrow-Codex-Brief.md](Bitburrow-Codex-Brief.md) and the Virtual 
 ## 1. Run a hardware smoke test on the Pi 3 Model B
 
 - [x] Set the CanaKit Raspberry Pi 3 Model B as the [hardware baseline](Bitburrow-Codex-Brief.md#hardware-baseline).
+- [x] Run ARM Linux games at 320 × 240 in the [Docker simulator](simulator/README.md) from a native Rust and Bevy desktop console.
 - [ ] Record the board revision (`cat /proc/device-tree/model`), OS release (`cat /etc/os-release`), and userspace architecture (`dpkg --print-architecture`) on the Pi. Select the Rust build target and Docker image to match.
 - [ ] Set up one Rust and Bevy source tree with a pinned Rust toolchain and platform-specific build settings.
 - [ ] Add `dev` to run the launcher and games natively on the Linux desktop with graphics, audio, and controllers.
