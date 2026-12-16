@@ -1,15 +1,22 @@
 # Bitburrow TODO
 
-**First milestone** — On the Raspberry Pi 3 Model B and TV, boot into Bitburrow, launch the snowball game with a wired controller, finish a two-player round, and return to the library. Use 60 fps as the initial performance target.
+**Desktop simulator complete.** The next step is to check graphics compatibility on the [Raspberry Pi 3 Model B](#1-run-a-hardware-smoke-test-on-the-pi-3-model-b).
 
-Source — [Bitburrow-Codex-Brief.md](Bitburrow-Codex-Brief.md) and the Virtual Console project discussion.
+**First hardware milestone** — On the Pi and TV, boot into Bitburrow, launch the snowball game with a wired controller, finish a two-player round, and return to the library. Use 60 fps as the initial performance target.
+
+## Completed desktop simulator
+
+- [x] Set the CanaKit Raspberry Pi 3 Model B as the [hardware baseline](Bitburrow-Codex-Brief.md#hardware-baseline).
+- [x] Build the [native Rust and Bevy console](src/main.rs) with a 320 × 240 display, nearest-neighbor scaling, and fullscreen toggle.
+- [x] Show [the logo](logo.png) at its native 288 × 192 size above the **Press Start** prompt.
+- [x] Launch Gem Run from the title screen, map keyboard and gamepad controls, and stop the game on return to the title screen or window close.
+- [x] Run trusted ARM Linux executables interactively or headlessly in [Docker and QEMU](simulator/README.md) with networking disabled.
+- [x] Automate the [32-bit and 64-bit ARM smoke tests and Rust display and input checks](simulator/README.md#run-the-checks).
 
 ## 1. Run a hardware smoke test on the Pi 3 Model B
 
-- [x] Set the CanaKit Raspberry Pi 3 Model B as the [hardware baseline](Bitburrow-Codex-Brief.md#hardware-baseline).
-- [x] Run ARM Linux games at 320 × 240 in the [Docker simulator](simulator/README.md) from a native Rust and Bevy desktop console.
 - [ ] Record the board revision (`cat /proc/device-tree/model`), OS release (`cat /etc/os-release`), and userspace architecture (`dpkg --print-architecture`) on the Pi. Select the Rust build target and Docker image to match.
-- [ ] Set up one Rust and Bevy source tree with a pinned Rust toolchain and platform-specific build settings.
+- [ ] Pin the Rust toolchain and add Pi build settings to the existing Rust and Bevy project.
 - [ ] Add `dev` to run the launcher and games natively on the Linux desktop with graphics, audio, and controllers.
 - [ ] Add `build-pi` to build with Docker and the target OS libraries, then export Pi builds or a cart to a local output directory.
 - [ ] Add `deploy-pi` to copy builds over SSH for native runs on the Pi.
@@ -17,7 +24,7 @@ Source — [Bitburrow-Codex-Brief.md](Bitburrow-Codex-Brief.md) and the Virtual 
 - [ ] Deploy a tiny fullscreen Bevy scene. Render a fixed 320 × 240 viewport with square pixels, center it at 4:3 on the widescreen TV, and use nearest-neighbor scaling with integer scaling when it fits.
 - [ ] Move an object with one wired USB gamepad. Record what works and any graphics, input, or audio blockers before expanding the prototype.
 
-## 2. Build Burrowkit and the first playable game
+## 2. Build Burrowkit and the two-player snowball game
 
 - [ ] Start Burrowkit as a thin Bevy plugin. Share render settings, controller slots and actions, and Burrowtone audio routing. Keep snowball gameplay in the game.
 - [ ] Define the console input API around the D-pad, four face buttons named by position, Start, and Select. Use Start and Select primarily for system and menu actions. Keep shoulder buttons, triggers, and analog sticks outside the game API.
@@ -31,7 +38,7 @@ Source — [Bitburrow-Codex-Brief.md](Bitburrow-Codex-Brief.md) and the Virtual 
 ## 3. Build the home screen and test the console loop
 
 - [ ] Start directly in a fullscreen home screen with a simple game library and a snowball game entry.
-- [ ] Show [`logo.png`](logo.png) at startup. Center it at its native 288 × 192 size in the 320 × 240 viewport and preserve its colors and transparency.
+- [ ] Verify the logo and title prompt on the Pi and TV. Check colors, transparency, and sharp scaling.
 - [ ] Apply the Campfire Cartridge palette to the launcher. Use midnight navy `#262B44` for main surfaces, ember orange `#F77622` for focus indicators, warm cream `#EAD4AA` for text, and gold `#FEAE34` for selection and highlights.
 - [ ] Give Player 1 control of the home menu. Use the D-pad to navigate, the bottom face button to confirm, and the right face button to go back.
 - [ ] Choose and implement a consistent quit-to-home action. Return to the library with a short explanation if a launch fails or a game exits unexpectedly.

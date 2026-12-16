@@ -4,6 +4,12 @@
 
 Build **Bitburrow**, a free, open, software-defined game console for quick, approachable 2D games Doug can make and play with his kids. Publish it on GitHub so people can build, share, and remix games. Aim for the feeling of a cohesive mid-1990s arcade console: boot to a home screen, browse a library with a controller, play a game, and return home. The home screen and games should feel like parts of the same machine.
 
+## Current milestone
+
+The [desktop simulator](simulator/README.md) is complete. The native Rust and Bevy console displays the logo, launches Gem Run, and returns to the title screen. Gem Run is a small C and SDL2 game for exercising the simulator. The planned two-player snowball game will be the first Burrowkit reference game.
+
+The [next hardware check](TODO.md#1-run-a-hardware-smoke-test-on-the-pi-3-model-b) is to establish a working renderer on the Pi 3 Model B. The simulator runs Bevy on the desktop and draws Gem Run in software, so VideoCore IV compatibility and performance remain open.
+
 ## Console rules
 
 - **Engine:** Rust and Bevy for 2D games. Use a thin Bevy plugin named **Burrowkit** for shared console behavior. Game-specific logic stays in each game.
@@ -29,7 +35,7 @@ The reference kit is the CanaKit Raspberry Pi 3 (ASIN `B01C6EQNNK`) with a 2.5 A
 
 32-bit Raspberry Pi OS remains a candidate. Check the installed OS and userspace architecture on the board before selecting the Rust target and Docker build image.
 
-### Input and launcher defaults for the prototype
+### Planned input and launcher behavior
 
 Use the D-pad to navigate, bottom face button to confirm, and right face button to go back. The first controller to press Start becomes Player 1 and controls the home menu. Other controllers press Start to join. If a player disconnects mid-round, pause and let a controller press Start to reclaim the vacant slot. Test with two mismatched wired pads. Provide a consistent quit-to-home action. If launch fails or the game exits unexpectedly, return to the library with a short explanation. Check menu text and selection visibility from the couch.
 
@@ -88,14 +94,19 @@ A thin SDK enforces rules for features routed through it. Native games with dire
 
 ## Development and deployment
 
-Keep day-to-day work on the Linux desktop. Use one source tree and a pinned Rust toolchain with platform-specific build settings.
+### Available now
 
-- **`dev`** runs the launcher and games natively on the desktop for fast feedback with normal graphics, audio, and controllers.
-- **[`./pi-sim`](simulator/README.md)** opens the native Rust and Bevy console. The desktop handles the title screen, scaling, keyboard, and gamepad. Docker runs the ARM Linux game through QEMU on a private 320 × 240 display with networking disabled. The SDL2 demo tests this path. Validate Bevy, hardware acceleration, USB controllers, audio, and performance separately on the Pi.
+Use [`./pi-sim demo`](simulator/README.md#play-gem-run) or `cargo run --locked` for the native console. Use `./pi-sim run` with a trusted ARM executable to launch a game directly. Docker and QEMU run the game on a private 320 × 240 display with networking disabled. The desktop handles scaling and maps one set of controls to keyboard events.
+
+Run the [simulator checks](simulator/README.md#run-the-checks) after changes to the display, controls, or ARM environment.
+
+### Planned commands
+
+- **`dev`** runs both the launcher and games natively on the desktop for fast feedback with normal graphics, audio, and controllers.
 - **`build-pi`** uses Docker with the target's OS libraries to export the launcher and game builds or cartridge into a local output directory.
 - **`deploy-pi`** copies the build to the Pi over SSH for a native run. Docker standardizes builds. The Pi and TV verify graphics, performance, controllers, and audio.
 
-## First proof of concept
+## Raspberry Pi proof of concept
 
 1. **Hardware smoke test.** Run a tiny fullscreen Bevy scene on the Pi 3 Model B. Render at 320 × 240, scale it to the TV, and move an object with one wired pad. Record the graphics adapter, frame rate, and any graphics, audio, or input blockers before expanding.
 2. **First playable loop.** Make an original top-down snowball fight with lightly 2.5D pixel-art staging, cartoony characters, one arena, and two players. Move with the D-pad and throw in the facing direction with the bottom face button. Use an audible hit effect and enough feedback to finish one round.
@@ -106,7 +117,7 @@ Keep four-player play, mature cartridge tooling, full audio capabilities, a publ
 
 ## Open decisions
 
-- Raspberry Pi OS version and architecture, Rust build target, Bevy version, and rendering path on VideoCore IV.
+- Raspberry Pi OS version and architecture, Rust build target, and a Bevy version and rendering path compatible with VideoCore IV.
 - Bezel treatment and startup animation.
 - Burrowtone voice counts, sample limits, and synthesis implementation.
 - Cartridge manifest schema and versioning details, save conventions, and code and asset licenses.

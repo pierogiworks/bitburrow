@@ -4,38 +4,40 @@ The [native Rust console](../src/main.rs) runs on the Linux desktop. Bevy draws 
 
 ## Play Gem Run
 
-Use a Linux desktop with a current stable Rust toolchain, Cargo, Bash, and a local Docker Engine. Bevy needs a graphics adapter supported by wgpu and an X11 or Wayland session. The first launch builds the Rust app and Docker image. Run either command from the repository root.
+Use a Linux desktop with a current stable Rust toolchain, Cargo, Bash, and a running local Docker Engine. Bevy needs a graphics adapter supported by wgpu and an X11 or Wayland session. Start the console from the repository root.
 
 ```sh
 ./pi-sim demo
-cargo run --locked
 ```
 
-Press **Enter** or **Start** at the Bitburrow title screen. Use the arrow keys or D-pad to collect five gems. **R** restarts the round. **F11** toggles fullscreen. Press **Esc** to return to the title screen and again to quit. On a controller, hold **Select** and press **Start** to go back. Closing the window stops the session.
+You can also use `cargo run --locked`. The first launch builds the desktop app and Docker image. A **Press Start** prompt appears below the Bitburrow logo.
+
+Press **Enter** or **Start** to play. Use the arrow keys or D-pad to collect five gems. **R** restarts the round. **F11** toggles fullscreen. Press **Esc** to return to the title screen and again to quit. On a controller, hold **Select** and press **Start** to go back. Closing the window stops the session.
 
 ## Run the checks
 
-```sh
-./pi-sim test
-cargo test --locked -- --include-ignored
-```
+| Command | What it verifies |
+| --- | --- |
+| `./pi-sim test` | Runs the [Gem Run demo](demo.c) on both 32-bit and 64-bit ARM. Three simulated right-arrow presses must collect the first gem in each build. |
+| `cargo test --locked` | Checks integer scaling, small windows, and quick key taps without starting Docker. |
+| `cargo test --locked -- --include-ignored` | Also tests the [native console connection](../src/guest.rs) to the Docker demo. Checks that movement and reset change the player’s position in the returned frames. |
 
-The first command needs only Bash and Docker. It tests the [SDL2 demo](demo.c) on 32-bit and 64-bit ARM, sends three right-arrow presses through X11, and checks for a gem pickup. The second command tests the Rust scaling and input code and exercises the [display connection](../src/guest.rs) against the Docker demo. Neither test opens a desktop window.
+All checks run without opening a desktop window. To check the window itself, launch Gem Run, toggle fullscreen, collect a gem, return to the title screen, and start a second round. Close the window during play and confirm the game container exits.
 
 ## Bring your own game
 
-Put a trusted ARM Linux executable and its assets together in a dedicated directory. Use a build that supports X11 and keyboard input. For example, if the executable is `dist/snowball`, run one of the following.
+Put a trusted ARM Linux executable and its assets together in a dedicated directory. Use a build that supports X11 and keyboard input. Replace `./dist/my-game` with the path to your executable.
 
 ```sh
-./pi-sim run ./dist/snowball
-./pi-sim headless ./dist/snowball --self-test
+./pi-sim run ./dist/my-game
+./pi-sim headless ./dist/my-game --self-test
 ```
 
 The simulator detects the ARM architecture from the executable. It mounts the entire containing directory read-only at `/game`, starts there, and forwards any arguments to the game. Use relative asset paths. Write temporary saves to `$HOME` or `/tmp`. They disappear when the container exits.
 
 - **run** opens the native console and launches the supplied game directly. **Esc** closes the session.
 - **headless** uses the same virtual display with networking disabled. It returns the game's exit status. Supply a game mode that exits on its own for automation. The example assumes the game implements `--self-test`.
-- **build** builds the image without launching a game. The image includes the SDL2, X11, and Mesa runtimes. Add any extra ARM library dependencies to the [Dockerfile](Dockerfile) and rebuild.
+- **`./pi-sim build`** builds the simulator image without launching a game. The image includes the SDL2, X11, and Mesa runtimes. Add any extra ARM library dependencies to the [Dockerfile](Dockerfile) and rebuild.
 
 The prototype maps one set of console controls to the following keys inside the game. It also forwards **R**, **W**, **D**, and **Space**.
 
@@ -51,5 +53,5 @@ The prototype maps one set of console controls to the following keys inside the 
 
 - **64-bit ARM** uses the Cortex-A53 model from the Pi 3. **32-bit ARM** uses Cortex-A15 as an approximation for ARMv7 hard-float builds because `qemu-arm` lacks a Cortex-A53 model. The demo defaults to 64-bit. Choose the actual deployment build after checking the Pi's installed OS.
 - Docker limits the entire container to 1 GiB of memory and four CPUs worth of host time. The native Bevy console runs outside this budget. Timing, CPU speed, and available RAM differ from the physical board.
-- Xvfb provides a 320 × 240 display. Mesa software rendering requests OpenGL 2.1 and OpenGL ES 2.0 version overrides to approximate the [VC4 driver](https://docs.mesa3d.org/drivers/vc4.html). Extensions and actual GPU behavior can differ. The SDL2 demo draws in software and does not exercise Bevy, wgpu, or Vulkan.
+- Xvfb provides a 320 × 240 display. Mesa software rendering requests OpenGL 2.1 and OpenGL ES 2.0 version overrides to approximate the [VC4 driver](https://docs.mesa3d.org/drivers/vc4.html). Extensions and actual GPU behavior can differ. Gem Run draws in software with SDL2. Only the desktop console uses Bevy and wgpu during the demo.
 - Audio is silent. The ARM game receives keyboard events from the desktop console. Verify real USB controllers, disconnects, HDMI output, audio, hardware acceleration, and the 60 fps target on the [Pi 3 Model B](../Bitburrow-Codex-Brief.md#hardware-baseline).

@@ -8,29 +8,35 @@ Bitburrow is a software-defined arcade console for quick 2D games. The idea is t
 
 The goal is a free, open platform where anyone can build, share, and remix games that feel at home on the same mid-’90s arcade machine.
 
-**Status — Prototyping.** The native Rust and Bevy console can launch a test game in the Docker simulator. The game library and snowball game are still in planning. The first hardware test will check whether Bevy can use the Pi’s GPU to draw a small scene on the TV.
+**The desktop simulator is complete.** Play **Gem Run** in the native Rust and Bevy console or launch your own ARM Linux game. Docker and QEMU run the game behind the console window. The next milestone is testing graphics and a wired controller on the Raspberry Pi 3 Model B.
 
 ## Try the simulator
 
-On a Linux desktop with Rust, Cargo, and Docker installed, start Bitburrow from the repository root.
+On a Linux desktop with Rust, Cargo, and a local Docker Engine running, start Bitburrow from the repository root. The first launch builds the console and the Docker image.
 
 ```sh
 ./pi-sim demo
 ```
 
-In the Bitburrow window, press **Enter** or **Start** to play Gem Run. Use the arrow keys or D-pad to collect five gems. **R** restarts the round, **F11** toggles fullscreen, and **Esc** returns to the title screen. Press **Esc** again to quit.
+Press **Enter** or **Start** at the title screen. Use the arrow keys or D-pad to collect five gems. **R** restarts the round and **F11** toggles fullscreen. Press **Esc** or hold **Select** and press **Start** to return to the title screen. Repeat to quit.
 
-Run `./pi-sim test` for automated 32-bit and 64-bit ARM checks. See the [simulator guide](simulator/README.md) to test your own ARM Linux game. The desktop runs Bevy and the ARM game uses software graphics. Performance and GPU compatibility still need testing on the Pi.
+| To try | Command |
+| --- | --- |
+| Launch a trusted ARM Linux game | `./pi-sim run ./path/to/game` |
+| Check both 32-bit and 64-bit ARM builds of Gem Run | `./pi-sim test` |
+| Test Rust scaling, input, and the connection to Docker | `cargo test --locked -- --include-ignored` |
+
+The [simulator guide](simulator/README.md) covers setup, controller mappings, headless tests, and hardware limitations.
 
 ## Hardware baseline
 
 Bitburrow targets the [Raspberry Pi 3 Model B](https://www.raspberrypi.com/products/raspberry-pi-3-model-b/) with a 1.2 GHz quad-core CPU, 1 GB of RAM, and VideoCore IV graphics. The prototype will run from microSD, connect to the TV over HDMI, and use two of the four USB 2.0 ports for wired gamepads.
 
-## First game — a snowball fight
+## Planned game — a snowball fight
 
-Two players share one top-down arena. Move with the D-pad and press the bottom face button to throw a snowball in the direction you’re facing.
+Two players will share one top-down arena. The D-pad moves your character and the bottom face button throws a snowball in the direction you’re facing.
 
-The first milestone is a full round on the TV, from picking the game in the library to returning home with the controller. The initial performance target is 60 fps on the Pi 3 Model B.
+The goal is a full round on the TV, from picking the game in the library to returning home with the controller. The initial performance target is 60 fps on the Pi 3 Model B.
 
 ## Designing for Bitburrow
 
@@ -48,4 +54,4 @@ The proposed **Burrow Cart** format packages a game as a single `.burrow` file. 
 ## Project docs
 
 - [Project brief](Bitburrow-Codex-Brief.md) covers the console rules, visual identity, technical design, and open decisions.
-- [Roadmap](TODO.md) tracks the work from the first Raspberry Pi test through the playable prototype and public game development tools.
+- [Roadmap](TODO.md) lists the completed simulator work, the next hardware checks, and the plans for games and developer tools.
