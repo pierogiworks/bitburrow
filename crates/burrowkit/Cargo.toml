@@ -1,0 +1,11 @@
+[package]
+name = "burrowkit"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bevy.workspace = true
+crossbeam-channel = "0.5"
+# Load the Wayland client at runtime on Linux desktops.
+wayland-sys = { version = "0.31", features = ["dlopen"] }

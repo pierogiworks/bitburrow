@@ -16,8 +16,7 @@ use x11rb::{
     rust_connection::{DefaultStream, RustConnection},
 };
 
-pub const WIDTH: u16 = 320;
-pub const HEIGHT: u16 = 240;
+use burrowkit::{HEIGHT, WIDTH};
 
 fn command() -> Command {
     Command::new(concat!(env!("CARGO_MANIFEST_DIR"), "/simulator/guest"))

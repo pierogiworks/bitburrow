@@ -8,7 +8,7 @@ Build **Bitburrow**, a free, open, software-defined game console for quick, appr
 
 The [desktop simulator](simulator/README.md) is complete. The native Rust and Bevy console displays the logo, launches Gem Run, and returns to the title screen. Gem Run is a small C and SDL2 game for exercising the simulator. The planned two-player snowball game will be the first Burrowkit reference game.
 
-The [next hardware check](TODO.md#1-run-a-hardware-smoke-test-on-the-pi-3-model-b) is to establish a working renderer on the Pi 3 Model B. The simulator runs Bevy on the desktop and draws Gem Run in software, so VideoCore IV compatibility and performance remain open.
+Use the [Burrowkit plugin](crates/burrowkit/README.md) to build the two-player snowball game on the Linux desktop. The next milestone is a complete round from the game library back to the home screen. [Physical hardware tests are deferred](TODO.md#deferred-hardware-tests). Keep the Pi 3 Model B as the design baseline.
 
 ## Console rules
 
@@ -31,19 +31,19 @@ The reference kit is the CanaKit Raspberry Pi 3 (ASIN `B01C6EQNNK`) with a 2.5 A
 | Storage | microSD for Raspberry Pi OS, the launcher, and games |
 | Controllers | Four USB 2.0 ports, with two wired gamepads for the prototype |
 
-**Graphics compatibility is the first test.** The [Mesa VC4 driver](https://docs.mesa3d.org/drivers/vc4.html) exposes OpenGL ES 2.0. [Bevy’s default renderer](https://docs.rs/bevy_render/latest/bevy_render/) uses [wgpu](https://github.com/gfx-rs/wgpu#supported-platforms), whose Linux OpenGL backend requires OpenGL ES 3.0 or newer. Check which adapter Bevy selects and whether it uses hardware acceleration. If it fails to start or falls back to software, evaluate a Pi 3-compatible rendering path before building out the launcher.
+**When Pi testing resumes, check graphics compatibility first.** The [Mesa VC4 driver](https://docs.mesa3d.org/drivers/vc4.html) exposes OpenGL ES 2.0. [Bevy’s default renderer](https://docs.rs/bevy_render/latest/bevy_render/) uses [wgpu](https://github.com/gfx-rs/wgpu#supported-platforms), whose Linux OpenGL backend requires OpenGL ES 3.0 or newer. Check which adapter Bevy selects and whether it uses hardware acceleration. If it fails to start or falls back to software, evaluate a Pi 3-compatible rendering path for the Pi build.
 
 32-bit Raspberry Pi OS remains a candidate. Check the installed OS and userspace architecture on the board before selecting the Rust target and Docker build image.
 
 ### Planned input and launcher behavior
 
-Use the D-pad to navigate, bottom face button to confirm, and right face button to go back. The first controller to press Start becomes Player 1 and controls the home menu. Other controllers press Start to join. If a player disconnects mid-round, pause and let a controller press Start to reclaim the vacant slot. Test with two mismatched wired pads. Provide a consistent quit-to-home action. If launch fails or the game exits unexpectedly, return to the library with a short explanation. Check menu text and selection visibility from the couch.
+Use the D-pad to navigate, bottom face button to confirm, and right face button to go back. The first controller to press Start becomes Player 1 and controls the home menu. Other controllers press Start to join. If a player disconnects mid-round, pause and let a controller press Start to reclaim the vacant slot. Save the test with two mismatched wired pads for the TV playtest. Provide a consistent quit-to-home action. If launch fails or the game exits unexpectedly, return to the library with a short explanation. Check menu text and selection visibility from the couch.
 
 ## Brand
 
-![Bitburrow logo with a goggle-wearing mole at a joystick above the pixel wordmark](logo.png)
+![Bitburrow pixel wordmark](logo.png)
 
-Use [`logo.png`](logo.png) for the Bitburrow logo. The transparent PNG is **288 × 192** and fits at native size on the 320 × 240 boot screen. Preserve its colors and transparency. Use nearest-neighbor scaling at integer multiples for larger displays.
+Use [`logo.png`](logo.png) for the Bitburrow logo. The transparent PNG is **280 × 52** and fits at native size on the 320 × 240 boot screen. Preserve its colors and transparency. Use nearest-neighbor scaling at integer multiples for larger displays.
 
 Keep the console cozy, playful, and arcade-like. “A Pierogi Works console” can be a small maker’s mark. Try a short original Burrowtone boot sting.
 
@@ -65,9 +65,11 @@ Other explored EDG32 schemes are optional references, in main / secondary / acce
 
 ## Burrowtone
 
-Give games a common instrument bank and allow short custom mono samples. A starting point is **six synth voices and two sample voices**, subject to testing. Burrowtone allocates voices and applies priority rules when full. A snowball hit should take precedence over an incidental footstep. The packager can check sample format, duration, and size after those limits are chosen.
+The [desktop Burrowtone mixer](crates/burrowkit/README.md#burrowtone) combines **six synth voices and two sample voices** in one Bevy audio source. Games share Pulse, Triangle, Pluck, Bell, and Noise instruments. They can also supply up to one second per clip of signed 16-bit mono PCM at 44.1 kHz.
 
-Prototype with one melody and one impact sound mixed into a single custom Bevy audio source. Bevy's built-in playback can handle output. FunDSP is an optional Rust synthesis library. Test on the Pi before committing to a voice budget, sample format, or synthesis implementation.
+The two banks allocate voices independently. When a bank fills, a new sound can replace the oldest voice at the lowest priority if it has at least that priority. A snowball hit takes precedence over an incidental footstep.
+
+Test on the Pi before settling the voice budget, synthesis implementation, and sample limits. FunDSP remains an option. The packager can check sample format, duration, and size once those rules are set.
 
 ## Burrow Carts
 
@@ -83,7 +85,7 @@ A **Burrow Cart** is a shareable `.burrow` file, proposed as an ordinary ZIP arc
 
 ## Burrowkit and contributors
 
-Start with shared rendering configuration, standard controller slots and actions, and Burrowtone routing. Games still use Bevy for normal gameplay. Keep one versioned console spec as the reference for the SDK, examples, checker, and agent instructions. Use the snowball game as the reference implementation. Let a second game confirm where more shared abstractions are warranted.
+Burrowkit now provides a 320 × 240 canvas, two Start-assigned player slots, button actions, reconnect state, and Burrowtone routing. Games still use Bevy for normal gameplay. Keep one versioned console spec as the reference for the SDK, examples, checker, and agent instructions. Use the snowball game as the reference implementation. Let a second game confirm where more shared abstractions are warranted.
 
 For public release, add a contributor guide, a starter template, and one local check command that also runs in GitHub CI. Plan two agent skills:
 
@@ -96,6 +98,8 @@ A thin SDK enforces rules for features routed through it. Native games with dire
 
 ### Available now
 
+Run `cargo run --locked --example controllers` for the native two-player input and sound check. Run `cargo run --locked --example soundcard` to try the instruments, samples, boot sting, and eight voice meters. Both run without Docker.
+
 Use [`./pi-sim demo`](simulator/README.md#play-gem-run) or `cargo run --locked` for the native console. Use `./pi-sim run` with a trusted ARM executable to launch a game directly. Docker and QEMU run the game on a private 320 × 240 display with networking disabled. The desktop handles scaling and maps one set of controls to keyboard events.
 
 Run the [simulator checks](simulator/README.md#run-the-checks) after changes to the display, controls, or ARM environment.
@@ -106,14 +110,18 @@ Run the [simulator checks](simulator/README.md#run-the-checks) after changes to 
 - **`build-pi`** uses Docker with the target's OS libraries to export the launcher and game builds or cartridge into a local output directory.
 - **`deploy-pi`** copies the build to the Pi over SSH for a native run. Docker standardizes builds. The Pi and TV verify graphics, performance, controllers, and audio.
 
-## Raspberry Pi proof of concept
+## Desktop proof of concept
 
-1. **Hardware smoke test.** Run a tiny fullscreen Bevy scene on the Pi 3 Model B. Render at 320 × 240, scale it to the TV, and move an object with one wired pad. Record the graphics adapter, frame rate, and any graphics, audio, or input blockers before expanding.
-2. **First playable loop.** Make an original top-down snowball fight with lightly 2.5D pixel-art staging, cartoony characters, one arena, and two players. Move with the D-pad and throw in the facing direction with the bottom face button. Use an audible hit effect and enough feedback to finish one round.
-3. **Console loop.** Boot directly into a simple Campfire Cartridge-themed home screen. Pick the game with a controller, play a round, and quit back to the library. Keep gameplay centered and unstretched. Test controller disconnect and reconnect, and verify the selection and text from the couch.
-4. **Performance.** Target 60 fps on the Pi 3 Model B. Measure memory use and check for visible stutter or audio dropouts. Record what was measured and what remains unverified.
+1. **First playable loop.** Make an original top-down snowball fight with lightly 2.5D pixel-art staging, cartoony characters, one arena, and two players. Move with the D-pad and throw in the facing direction with the bottom face button. Use an audible hit effect and enough feedback to finish one round.
+2. **Console loop.** Boot directly into a simple Campfire Cartridge-themed home screen. Pick the game with a controller, play a round, and quit back to the library. Keep gameplay centered and unstretched. Exercise the join, disconnect, and reconnect logic on the desktop.
 
-Keep four-player play, mature cartridge tooling, full audio capabilities, a public SDK/agent workflow, and wider platform support as follow-ups. The first deliverable is a playable console loop on the actual TV.
+## Deferred Raspberry Pi checks
+
+1. **Hardware smoke test.** Run a tiny fullscreen Bevy scene on the Pi 3 Model B. Render at 320 × 240, scale it to the TV, and move an object with one wired pad. Record the graphics adapter, frame rate, and any graphics, audio, or input blockers on the device.
+2. **TV playtest.** Verify the full two-player loop with two mismatched wired pads. Check controller reconnection and menu readability from the couch.
+3. **Performance.** Target 60 fps on the Pi 3 Model B. Measure memory use and check for visible stutter or audio dropouts. Record what was measured and what remains unverified.
+
+Keep four-player play, mature cartridge tooling, full audio capabilities, a public SDK/agent workflow, and wider platform support as follow-ups.
 
 ## Open decisions
 
